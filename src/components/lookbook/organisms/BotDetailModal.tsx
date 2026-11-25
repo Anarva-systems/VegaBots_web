@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BotData, COLOR_MAP } from '../../../data/botsData';
 import { VegaBot3DFigurine } from '../molecules/VegaBot3DFigurine';
 import { BotPill } from '../atoms/BotPill';
@@ -11,28 +12,63 @@ interface BotDetailModalProps {
 export const BotDetailModal: React.FC<BotDetailModalProps> = ({ bot, onClose }) => {
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    setCopied(false);
+  }, [bot?.id]);
+
+  useEffect(() => {
+    if (!bot) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [bot, onClose]);
+
+  // Keep the page behind the modal from scrolling while it is open.
+  useEffect(() => {
+    if (!bot) return;
+    const { overflow, paddingRight } = document.body.style;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
+    return () => {
+      document.body.style.overflow = overflow;
+      document.body.style.paddingRight = paddingRight;
+    };
+  }, [bot]);
+
   if (!bot) return null;
 
   const color = COLOR_MAP[bot.colorName] || COLOR_MAP.green;
 
-  const handleCopyPrompt = () => {
-    navigator.clipboard.writeText(bot.prompt);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(bot.prompt);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard access can be denied; leave the button in its ready state.
+    }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-auto">
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bot-detail-title"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 pointer-events-auto"
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
       {/* Receipt / Slip Style Card */}
-      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-black/20 shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg max-h-[min(80svh,600px)] overflow-y-auto overscroll-contain bg-white rounded-2xl border border-black/20 shadow-2xl z-10 animate-in zoom-in-95 duration-200">
         <div
-          className="h-1.5 w-full bg-repeating-linear-gradient"
+          className="h-1.5 w-full"
           style={{
             backgroundImage: 'repeating-linear-gradient(90deg, #000 0px, #000 6px, transparent 6px, transparent 12px)',
           }}
@@ -46,6 +82,7 @@ export const BotDetailModal: React.FC<BotDetailModalProps> = ({ bot, onClose }) 
             </span>
             <button
               onClick={onClose}
+              aria-label="Close agent details"
               className="w-7 h-7 rounded-full flex items-center justify-center border border-black/20 hover:bg-black hover:text-white transition-colors cursor-pointer"
             >
               ✕
@@ -63,7 +100,10 @@ export const BotDetailModal: React.FC<BotDetailModalProps> = ({ bot, onClose }) 
             </div>
 
             <div className="flex items-center gap-2">
-              <h2 className="font-display uppercase text-3xl tracking-wide text-black">
+              <h2
+                id="bot-detail-title"
+                className="font-display uppercase text-3xl tracking-wide text-black"
+              >
                 {bot.name}
               </h2>
             </div>
@@ -140,6 +180,7 @@ export const BotDetailModal: React.FC<BotDetailModalProps> = ({ bot, onClose }) 
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

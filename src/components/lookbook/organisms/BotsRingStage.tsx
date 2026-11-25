@@ -1,23 +1,26 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BotData, ORBITAL_BOTS, CAPTAIN_VEGA } from '../../../data/botsData';
 import { OrbitalBotItem } from '../molecules/OrbitalBotItem';
-import { RingEllipsePath } from '../atoms/RingEllipsePath';
 import { VegaCenterPiece } from '../molecules/VegaCenterPiece';
+
+const TAU = Math.PI * 2;
 
 interface BotsRingStageProps {
   activeBot: BotData;
   onActiveBotChange: (bot: BotData) => void;
   onOpenFocus: (bot: BotData) => void;
-  isAutoplay: boolean;
 }
 
 export const BotsRingStage: React.FC<BotsRingStageProps> = ({
   activeBot,
   onActiveBotChange,
   onOpenFocus,
-  isAutoplay,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const activeIdRef = useRef(activeBot.id);
+  const onActiveChangeRef = useRef(onActiveBotChange);
   const [dimensions, setDimensions] = useState({ width: 1000, height: 700 });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -35,11 +38,25 @@ export const BotsRingStage: React.FC<BotsRingStageProps> = ({
   });
 
   const total = ORBITAL_BOTS.length; // 12
-  const stepAngle = (2 * Math.PI) / total;
+  const stepAngle = TAU / total;
 
-  // Responsive radius calculation
-  const rx = Math.max(260, Math.min(dimensions.width * 0.42, 500));
-  const ry = Math.max(160, Math.min(dimensions.height * 0.28, 250));
+  // Responsive radius and figurine size
+  const compact = dimensions.width < 640;
+  const rx = compact
+    ? Math.max(118, Math.min(dimensions.width * 0.36, 220))
+    : Math.max(260, Math.min(dimensions.width * 0.42, 500));
+  const ry = compact
+    ? Math.max(108, Math.min(dimensions.height * 0.19, 180))
+    : Math.max(160, Math.min(dimensions.height * 0.28, 250));
+  const botSize = compact ? 56 : 88;
+
+  useEffect(() => {
+    activeIdRef.current = activeBot.id;
+  }, [activeBot.id]);
+
+  useEffect(() => {
+    onActiveChangeRef.current = onActiveBotChange;
+  }, [onActiveBotChange]);
 
   // Handle window resizing
   useEffect(() => {
@@ -68,8 +85,8 @@ export const BotsRingStage: React.FC<BotsRingStageProps> = ({
     }
   }, [activeBot, total]);
 
-  // Spring physics loop running at 60fps
-  const [, setTick] = useState(0);
+  // Spring physics loop. Positions are written straight to the DOM, so the
+  // animation does not trigger a React render on every frame.
   useEffect(() => {
     let animId: number;
     let lastTime = performance.now();
@@ -86,33 +103,55 @@ export const BotsRingStage: React.FC<BotsRingStageProps> = ({
         p.velocity += force * dt;
         p.currentPos += p.velocity * dt;
 
-        let activeIdx = Math.round(-p.currentPos) % total;
-        if (activeIdx < 0) activeIdx += total;
-        const currentActive = ORBITAL_BOTS[activeIdx];
-        if (currentActive && currentActive.id !== activeBot.id && activeBot.id !== CAPTAIN_VEGA.id) {
-          onActiveBotChange(currentActive);
+        // Only report the front bot once the spring has settled. This avoids
+        // overriding a bot the user just clicked while the ring is still moving.
+        const settled =
+          Math.abs(p.currentPos - p.targetPos) < 0.02 && Math.abs(p.velocity) < 0.05;
+        if (settled) {
+          let activeIdx = Math.round(-p.currentPos) % total;
+          if (activeIdx < 0) activeIdx += total;
+          const currentActive = ORBITAL_BOTS[activeIdx];
+          if (
+            currentActive &&
+            currentActive.id !== activeIdRef.current &&
+            activeIdRef.current !== CAPTAIN_VEGA.id
+          ) {
+            activeIdRef.current = currentActive.id;
+            onActiveChangeRef.current(currentActive);
+          }
         }
       }
 
-      setTick(now);
+      for (let index = 0; index < total; index += 1) {
+        const el = itemRefs.current[index];
+        if (!el) continue;
+
+        const angle = (p.currentPos + index) * stepAngle;
+        const x = rx * Math.sin(angle);
+        const y = ry * Math.cos(angle);
+        const depth = (1 + Math.cos(angle)) / 2;
+        // Normalise the angle so the front slot (angle 0 and 2π) is highlighted.
+        const normalizedAngle = ((angle % TAU) + TAU) % TAU;
+        const near = Math.max(0, 1 - normalizedAngle / 0.7);
+        const scale = (0.5 + 0.5 * depth) * (1 + 0.12 * near);
+        const zIndex = Math.round(depth * 1000) + 10;
+
+        el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+        el.style.zIndex = `${zIndex}`;
+        el.style.opacity = `${Math.max(0.45, depth)}`;
+      }
+
       animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [activeBot.id, onActiveBotChange, total]);
+  }, [rx, ry, stepAngle, total]);
 
-  // Autoplay timer
-  useEffect(() => {
-    if (!isAutoplay) return;
-    const timer = setInterval(() => {
-      const p = physicsRef.current;
-      if (!p.isDragging && !hoveredId) {
-        p.targetPos -= 1; // advance clockwise
-      }
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [isAutoplay, hoveredId]);
+  // Manual carousel navigation
+  const step = (direction: 1 | -1) => {
+    physicsRef.current.targetPos += direction;
+  };
 
   // Pointer drag gestures
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -150,15 +189,6 @@ export const BotsRingStage: React.FC<BotsRingStageProps> = ({
     p.targetPos = Math.round(p.currentPos + p.velocity * 0.2);
   };
 
-  // Horizontal wheel support
-  const handleWheel = (e: React.WheelEvent) => {
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(delta) > 10) {
-      const p = physicsRef.current;
-      p.targetPos -= Math.sign(delta);
-    }
-  };
-
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -185,13 +215,9 @@ export const BotsRingStage: React.FC<BotsRingStageProps> = ({
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      onWheel={handleWheel}
       onKeyDown={handleKeyDown}
-      className="relative w-full h-full select-none cursor-grab active:cursor-grabbing focus:outline-hidden overflow-hidden"
+      className="relative w-full h-full select-none cursor-grab active:cursor-grabbing focus:outline-none overflow-hidden"
     >
-      {/* Dashed Orbital Ellipse Track SVG */}
-      <RingEllipsePath rx={rx} ry={ry} />
-
       {/* Central Anchor: Captain Vega 3D */}
       <VegaCenterPiece onSelectCaptain={() => onOpenFocus(CAPTAIN_VEGA)} />
 
@@ -202,7 +228,9 @@ export const BotsRingStage: React.FC<BotsRingStageProps> = ({
         const y = ry * Math.cos(angle);
 
         const depth = (1 + Math.cos(angle)) / 2;
-        const near = Math.max(0, 1 - Math.abs(angle % (2 * Math.PI)) / 0.7);
+        // Normalise the angle so the front slot (angle 0 and 2π) is highlighted.
+        const normalizedAngle = ((angle % TAU) + TAU) % TAU;
+        const near = Math.max(0, 1 - normalizedAngle / 0.7);
         const scale = (0.5 + 0.5 * depth) * (1 + 0.12 * near);
         const zIndex = Math.round(depth * 1000) + 10;
         const isActive = activeBot.id === bot.id;
@@ -211,7 +239,11 @@ export const BotsRingStage: React.FC<BotsRingStageProps> = ({
         return (
           <OrbitalBotItem
             key={bot.id}
+            ref={(node) => {
+              itemRefs.current[index] = node;
+            }}
             bot={bot}
+            size={botSize}
             x={x}
             y={y}
             depth={depth}
@@ -227,6 +259,29 @@ export const BotsRingStage: React.FC<BotsRingStageProps> = ({
           />
         );
       })}
+
+      {/* Manual carousel controls, kept to the corners so bot labels stay clear */}
+      <div
+        className="absolute inset-x-4 sm:inset-x-8 bottom-5 sm:bottom-8 z-[1200] flex items-center justify-between pointer-events-none"
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          aria-label="Previous bot"
+          onClick={() => step(1)}
+          className="pointer-events-auto flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-black/10 bg-white/70 text-black shadow-[0_8px_24px_rgba(0,0,0,0.10)] backdrop-blur-xl transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30"
+        >
+          <ChevronLeft size={20} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next bot"
+          onClick={() => step(-1)}
+          className="pointer-events-auto flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-black/10 bg-white/70 text-black shadow-[0_8px_24px_rgba(0,0,0,0.10)] backdrop-blur-xl transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30"
+        >
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 };

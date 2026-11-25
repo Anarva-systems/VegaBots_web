@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { GrainOverlay } from '../components/hero/atoms/GrainOverlay';
 import { GhostText } from '../components/hero/atoms/GhostText';
-import { DiscoverLink } from '../components/hero/molecules/DiscoverLink';
 import { VegaHero3D } from '../components/hero/molecules/VegaHero3D';
 import { HeroContentCard } from '../components/hero/molecules/HeroContentCard';
 
@@ -23,14 +22,11 @@ export const HeroSection: React.FC = () => {
       id="top"
       className="relative w-full overflow-hidden"
       style={{
-        backgroundColor: '#0B6E48', // Vega Signature Emerald Green
+        backgroundColor: '#FFFFFF',
         fontFamily: "'Inter', sans-serif",
       }}
     >
-      <div
-        className="relative w-full overflow-hidden"
-        style={{ height: '100vh' }}
-      >
+      <div className="relative w-full overflow-hidden h-[100svh] min-h-[560px]">
         {/* 1. Grain overlay */}
         <GrainOverlay />
 

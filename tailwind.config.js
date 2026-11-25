@@ -7,8 +7,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#FAF9F5',
-        'paper-card': '#F3F0E6',
+        paper: '#FFFFFF',
+        'paper-card': '#F5F5F2',
         graphite: '#1E1E24',
         'graphite-muted': '#686873',
         'graphite-subtle': '#A0A0AA',

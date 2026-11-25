@@ -7,15 +7,14 @@ interface GhostTextProps {
 export const GhostText: React.FC<GhostTextProps> = ({ text }) => {
   return (
     <div
-      className="absolute inset-x-0 flex items-center justify-center pointer-events-none select-none"
+      className="hero-ghost-text absolute inset-x-0 top-[11%] sm:top-[22%] flex items-center justify-center pointer-events-none select-none"
       style={{
         zIndex: 2,
-        top: '22%',
         fontFamily: "'Anton', sans-serif",
-        fontSize: 'clamp(50px, 16vw, 210px)',
+
         fontWeight: 900,
-        color: '#FFFFFF',
-        opacity: 0.14,
+        color: '#1E1E24',
+        opacity: 0.06,
         lineHeight: 1,
         textTransform: 'uppercase',
         letterSpacing: '-0.02em',

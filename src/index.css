@@ -3,105 +3,82 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+    color-scheme: light;
+  }
   body {
-    font-family: 'Inter', sans-serif;
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a,
+  button {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
 }
 
-@keyframes lookbook-float {
-  0%,
-  100% {
-    transform: translateY(0);
+@layer components {
+  /* Wide cut of Mona Sans for headlines; body text stays at normal width. */
+  .display {
+    font-stretch: 116%;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
   }
-  50% {
-    transform: translateY(-4px);
+  .wrap {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8;
+  }
+  .button {
+    @apply inline-flex min-h-12 items-center justify-center rounded-md px-6 text-[0.95rem] font-semibold transition-colors;
+  }
+  .button-solid {
+    @apply button bg-ink text-paper hover:bg-ink/80;
+  }
+  .button-line {
+    @apply button border border-ink/25 text-ink hover:border-ink;
   }
 }
 
-@keyframes lookbook-appear {
+.step-in {
+  animation: step-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes step-in {
   from {
     opacity: 0;
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
+    transform: translateY(8px);
   }
 }
 
-@keyframes hero-enter {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
 }
 
-@keyframes copy-enter {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
-}
-
-@layer utilities {
-  .lookbook-bot {
-    animation:
-      lookbook-float 4.2s ease-in-out infinite,
-      lookbook-appear 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    will-change: transform, opacity;
-  }
-
-  .hero-ghost-text {
-    font-size: clamp(40px, 12vw, 210px);
-  }
-
-  @media (min-width: 640px) {
-    .hero-ghost-text {
-      font-size: clamp(50px, 16vw, 210px);
-    }
-  }
-
-  .hero-mascot-enter {
-    animation: hero-enter 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .hero-copy-enter {
-    animation: copy-enter 750ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
-  }
-
-  .reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition:
-      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .reveal.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lookbook-bot,
-    .hero-mascot-enter,
-    .hero-copy-enter {
-      animation: none;
-    }
-
-    .reveal,
-    .reveal.is-visible {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

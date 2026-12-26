@@ -1,18 +1,14 @@
 """Render the VegaBots mascot as studio product photography.
 
-Outputs transparent WebP files (with a soft contact shadow) that the site uses
-in place of real-time WebGL:
-
-    public/renders/hero/000.webp ...   scroll-scrubbed camera move
-    public/renders/bots/<id>.webp      one product shot per bot
+Outputs transparent WebP files (with a soft contact shadow) for the team cards
+and the download section: public/renders/team/<name>.webp
 
 Usage (Python 3.11+ with `pip install bpy pillow`):
 
     node scripts/decode_model.mjs assets/vega.glb /tmp/vega_raw.glb
-    python scripts/render_mascot.py /tmp/vega_raw.glb public/renders [--only hero|bots] [--resume]
+    python scripts/render_mascot.py /tmp/vega_raw.glb public/renders
 """
 import math
-import shutil
 import sys
 from pathlib import Path
 
@@ -21,45 +17,31 @@ import numpy as np
 from mathutils import Vector
 from PIL import Image
 
-HERO_FRAMES = 72
-HERO_SIZE = 960
-BOT_SIZE = 640
+SIZE = 640
 
-# Colour means department. Keep in step with src/data/botsData.ts.
+# Colour means kind of team. Keep in step with src/data/teams.ts.
 INK = None  # leave the model's own black
 SLATE = "#46586B"  # research
 CLAY = "#9C5A43"  # go to market
 MOSS = "#55664C"  # engineering
 SAND = "#B0925C"  # operations
 
-# id: (colour, camera azimuth offset from the front, in degrees)
-BOTS = {
-    "vega": (INK, 0),
-    "sirius": (SLATE, -28),
-    "peacock": (SLATE, 14),
-    "alnair": (SLATE, 36),
-    "polaris": (CLAY, -34),
-    "mimosa": (CLAY, -12),
-    "diphda": (CLAY, 10),
-    "wasat": (CLAY, 28),
-    "algorab": (CLAY, 44),
-    "hamal": (MOSS, -22),
-    "fomalhaut": (MOSS, 24),
-    "regulus": (SAND, -18),
-    "bellatrix": (SAND, 30),
+# name: (colour, camera azimuth offset from the front, in degrees)
+SHOTS = {
+    "ink": (INK, 0),
+    "slate-1": (SLATE, -28),
+    "slate-2": (SLATE, 14),
+    "slate-3": (SLATE, 36),
+    "clay-1": (CLAY, -34),
+    "clay-2": (CLAY, -12),
+    "clay-3": (CLAY, 10),
+    "clay-4": (CLAY, 28),
+    "clay-5": (CLAY, 44),
+    "moss-1": (MOSS, -22),
+    "moss-2": (MOSS, 24),
+    "sand-1": (SAND, -18),
+    "sand-2": (SAND, 30),
 }
-
-# Hero camera path: (progress, azimuth, lens mm, aim height). The holds give the
-# captions on the page a still picture to sit beside.
-HERO_PATH = [
-    (0.00, 0, 94, 0.00),
-    (0.12, 0, 94, 0.00),
-    (0.38, -36, 110, 0.0),  # push in on the eyes
-    (0.50, -36, 110, 0.0),
-    (0.74, 40, 100, 0.00),  # swing to the other side
-    (0.84, 40, 100, 0.00),
-    (1.00, 0, 94, 0.00),
-]
 
 
 def srgb_to_linear(hex_colour):
@@ -157,15 +139,6 @@ def aim(camera, azimuth, lens, height):
     camera.data.lens = lens
 
 
-def sample_path(t):
-    for (t0, *a), (t1, *b) in zip(HERO_PATH, HERO_PATH[1:]):
-        if t <= t1:
-            k = 0 if t1 == t0 else (t - t0) / (t1 - t0)
-            k = k * k * (3 - 2 * k)  # ease in and out
-            return [x + (y - x) * k for x, y in zip(a, b)]
-    return list(HERO_PATH[-1][1:])
-
-
 def soften_shadow(image):
     """Fade the caught shadow out before it reaches the edge of the frame.
 
@@ -198,35 +171,16 @@ def render(scene, size, out):
 
 def main():
     model, out = sys.argv[1], Path(sys.argv[2]).resolve()
-    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     scene, mascot, camera = build_scene(model)
     body = add_tint_control(mascot)
     own_black = (0.006, 0.006, 0.006, 1.0)
 
-    if only in (None, "bots"):
-        (out / "bots").mkdir(parents=True, exist_ok=True)
-        for bot_id, (colour, azimuth) in BOTS.items():
-            body.default_value = srgb_to_linear(colour) if colour else own_black
-            aim(camera, azimuth, 92, 0.0)
-            render(scene, BOT_SIZE, out / "bots" / f"{bot_id}.webp")
-            print("bot", bot_id, flush=True)
-
-    if only in (None, "hero"):
-        (out / "hero").mkdir(parents=True, exist_ok=True)
-        body.default_value = own_black
-        rendered = {}  # the holds repeat one camera position; render it once
-        for i in range(HERO_FRAMES):
-            view = tuple(round(v, 3) for v in sample_path(i / (HERO_FRAMES - 1)))
-            path = out / "hero" / f"{i:03d}.webp"
-            if "--resume" in sys.argv and path.exists():
-                rendered.setdefault(view, path)
-            elif view in rendered:
-                shutil.copyfile(rendered[view], path)
-            else:
-                aim(camera, *view)
-                render(scene, HERO_SIZE, path)
-                rendered[view] = path
-            print("hero", i, flush=True)
+    (out / "team").mkdir(parents=True, exist_ok=True)
+    for name, (colour, azimuth) in SHOTS.items():
+        body.default_value = srgb_to_linear(colour) if colour else own_black
+        aim(camera, azimuth, 92, 0.0)
+        render(scene, SIZE, out / "team" / f"{name}.webp")
+        print(name, flush=True)
 
 
 if __name__ == "__main__":

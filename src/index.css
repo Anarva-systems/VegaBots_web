@@ -5,11 +5,11 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 4rem;
     color-scheme: light;
   }
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    @apply bg-paper font-sans text-graphite antialiased;
   }
   h1,
   h2,
@@ -20,7 +20,8 @@
     text-wrap: pretty;
   }
   a,
-  button {
+  button,
+  summary {
     touch-action: manipulation;
   }
   :focus-visible {
@@ -30,40 +31,47 @@
 }
 
 @layer components {
-  /* Wide cut of Mona Sans for headlines; body text stays at normal width. */
-  .display {
-    font-stretch: 116%;
-    font-weight: 750;
-    letter-spacing: -0.025em;
-    line-height: 1.02;
+  .title {
+    @apply font-display text-4xl uppercase leading-[1.05] sm:text-6xl;
   }
   .wrap {
-    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8;
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-10 lg:px-16;
   }
   .button {
-    @apply inline-flex min-h-12 items-center justify-center rounded-md px-6 text-[0.95rem] font-semibold transition-colors;
+    @apply inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-semibold transition-colors;
   }
   .button-solid {
-    @apply button bg-ink text-paper hover:bg-ink/80;
+    @apply button bg-graphite text-white hover:bg-black;
   }
   .button-line {
-    @apply button border border-ink/25 text-ink hover:border-ink;
+    @apply button border border-graphite/25 text-graphite hover:border-graphite;
+  }
+  .chip {
+    @apply min-h-11 rounded-full border border-graphite/20 px-4 text-sm font-semibold transition-colors hover:border-graphite aria-pressed:border-graphite aria-pressed:bg-graphite aria-pressed:text-white;
+  }
+  .hero-ghost-text {
+    font-size: clamp(40px, 12vw, 210px);
+  }
+  @media (min-width: 640px) {
+    .hero-ghost-text {
+      font-size: clamp(50px, 16vw, 210px);
+    }
   }
 }
 
-.step-in {
-  animation: step-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.rise {
+  animation: rise 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes step-in {
+.rise-wait {
+  opacity: 0;
+}
+
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(0.45em);
   }
-}
-
-dialog::backdrop {
-  background: rgb(0 0 0 / 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -76,9 +84,7 @@ dialog::backdrop {
     animation: none !important;
     transition: none !important;
   }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+  .rise-wait {
+    opacity: 1;
   }
 }

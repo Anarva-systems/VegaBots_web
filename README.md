@@ -1,7 +1,7 @@
 # VegaBots website
 
 A single-page site for VegaBots. Built with React 19, TypeScript, Vite and Tailwind CSS 3.
-The mascot is rendered ahead of time in Blender, so the site ships images and no WebGL.
+The hero and footer mascot is drawn live with three.js; the team cards use images rendered in Blender.
 
 ## Run it
 
@@ -17,33 +17,39 @@ npm run dev
 
 | Section | File | What it does |
 | --- | --- | --- |
-| Hero | `src/sections/Hero.tsx` | Scrolling scrubs a camera move around the mascot |
-| Bots | `src/sections/Team.tsx` | Catalogue of 13 bots, filtered by team (`?team=research`) |
-| Approvals | `src/sections/Approvals.tsx` | An example task that stops to ask before sending |
-| Features | `src/sections/Features.tsx` | Feature list and the four ways to connect apps |
+| Hero | `src/sections/HeroSection.tsx` | 3D mascot that follows the pointer, rising headline |
+| Teams | `src/sections/Teams.tsx` | The app's twelve ready teams (`?team=sales`) |
+| Why VegaBots | `src/sections/Control.tsx` | An example task that stops to ask before sending |
+| Features | `src/sections/Features.tsx` | Every feature, marked Built, In progress or Planned |
+| Connect | `src/sections/Connect.tsx` | Models, apps and channels |
 | Download | `src/sections/Download.tsx` | Platforms, with the visitor's own first |
+| Footer | `src/sections/Footer.tsx` | Contact details and a second 3D mascot |
 
-With reduced motion turned on, the hero is a still image and nothing animates.
+With reduced motion turned on, nothing animates and the mascot holds still.
 
-## Change things
+## Keep it up to date
 
-- **Bots:** `src/data/botsData.ts`
+- **Features and their state:** `src/data/features.ts`
+- **Ready teams:** `src/data/teams.ts` (mirrors `app/library/teams` in the app)
 - **Download links:** `.env` (`VITE_*` values are public in the built bundle)
 - **Contact email and year:** `src/downloads.ts`
-- **Colours and type:** `tailwind.config.js` and `src/index.css`. The interface is black, white and grey.
-  Colour is only used on the bots: slate is research, clay is go to market, moss is engineering,
-  sand is operations.
+- **Colours and type:** `tailwind.config.js` and `src/index.css`
 
-## Re-render the mascot
+## The mascot model
 
-Needs Python 3.11 or newer with `pip install bpy pillow numpy`. No GPU is needed; on two CPU cores it
-takes about 40 minutes.
+`assets/vega.glb` is the source model. `public/vega.glb` is the smaller copy the site loads.
+After changing the source, rebuild the copy:
 
 ```bash
 npm i --no-save @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer
 node scripts/decode_model.mjs assets/vega.glb /tmp/vega_raw.glb
-python scripts/render_mascot.py /tmp/vega_raw.glb public/renders            # everything
-python scripts/render_mascot.py /tmp/vega_raw.glb public/renders --only bots
+npx @gltf-transform/cli@4 optimize /tmp/vega_raw.glb public/vega.glb \
+  --compress meshopt --texture-compress webp --texture-size 1024 \
+  --simplify true --simplify-ratio 0.1 --simplify-error 0.001
 ```
 
-If you change the camera path in `HERO_PATH`, update `STARTS` in `Hero.tsx` to match.
+To re-render the team images (Python 3.11+ with `pip install bpy pillow numpy`, no GPU needed):
+
+```bash
+python scripts/render_mascot.py /tmp/vega_raw.glb public/renders
+```

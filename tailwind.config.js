@@ -3,16 +3,19 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
-      // Black and white come from the logo. Colour belongs to the bots themselves.
+      // Greys come from the hero and footer. Colour belongs to the bots themselves.
       colors: {
-        ink: '#000000',
         paper: '#FFFFFF',
-        stage: '#EDEDEB',
-        mute: '#575754',
-        line: '#D8D8D4',
+        stage: '#EDEBE5',
+        line: '#DAD8D1',
+        graphite: '#1E1E24',
+        'graphite-muted': '#5F5F69',
       },
       fontFamily: {
-        sans: ['"Mona Sans Variable"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        body: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Anton', 'sans-serif'],
+        'display-expanded': ['Anton', 'sans-serif'],
       },
     },
   },

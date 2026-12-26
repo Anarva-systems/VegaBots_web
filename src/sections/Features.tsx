@@ -1,69 +1,94 @@
-const specs = [
-  {
-    name: 'Across your devices',
-    text: 'Start a task on your computer and follow it, or approve it, from your phone.',
-    detail: ['Windows', 'Android', 'Live approvals'],
-  },
-  {
-    name: 'Teams of bots',
-    text: 'Big goals become tasks you can track, with retries and limits that stop bots looping.',
-    detail: ['Task graph', 'Retry rules', 'Loop guards'],
-  },
-  {
-    name: 'Safest route first',
-    text: 'Plain code and system features are used before a bot is allowed to drive the screen.',
-    detail: ['Code', 'System APIs', 'Computer use as a fallback'],
-  },
-  {
-    name: 'Models and cost',
-    text: 'Small models handle simple requests and large ones handle hard reasoning, within your limit.',
-    detail: ['Local models', 'Your own API keys', 'Spending limits'],
-  },
-  {
-    name: 'You stay in charge',
-    text: 'See what the bots remember and what they did.',
-    detail: ['Approval gates', 'Audit log', 'Memory you can inspect'],
-  },
-];
+import { useState } from 'react';
+import { StateTag } from '../components/StateTag';
+import { FEATURES, STATE_LABEL, type State } from '../data/features';
 
-const routes = [
-  { name: 'Official APIs and OAuth', text: 'Direct, permitted access wherever an app offers it.' },
-  { name: 'MCP servers', text: 'Local or remote tools and data through the Model Context Protocol.' },
-  { name: 'Isolated browser', text: 'You sign in yourself. The bot never sees your password.' },
-  { name: 'Phone actions', text: 'Android intents, so apps on your phone can do the step.' },
+type Filter = 'all' | State;
+
+const total = (state: Filter) =>
+  FEATURES.flatMap((group) => group.items).filter((item) => state === 'all' || item.state === state).length;
+
+const filters: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'Everything' },
+  { id: 'built', label: STATE_LABEL.built },
+  { id: 'progress', label: STATE_LABEL.progress },
+  { id: 'planned', label: STATE_LABEL.planned },
 ];
 
 export function Features() {
+  const [filter, setFilter] = useState<Filter>('all');
+  // Phones start with the first group open so the list stays short.
+  const [wide] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+  const [open, setOpen] = useState(() => new Set(FEATURES.filter((_, i) => wide || i === 0).map((g) => g.title)));
+
+  const toggle = (title: string, isOpen: boolean) =>
+    setOpen((current) => {
+      if (current.has(title) === isOpen) return current;
+      const next = new Set(current);
+      if (isOpen) next.add(title);
+      else next.delete(title);
+      return next;
+    });
+
+  const groups = FEATURES.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => filter === 'all' || item.state === filter),
+  })).filter((group) => group.items.length > 0);
+
   return (
     <section id="features" aria-labelledby="features-title" className="wrap py-20 sm:py-28">
-      <h2 id="features-title" className="display text-4xl sm:text-6xl">
-        What’s inside
-      </h2>
-      <dl className="mt-12 border-t border-ink">
-        {specs.map((spec) => (
-          <div key={spec.name} className="grid gap-3 border-b border-line py-7 lg:grid-cols-[4fr_5fr_3fr] lg:gap-10">
-            <dt className="display text-2xl">{spec.name}</dt>
-            <dd className="max-w-xl text-lg text-mute">{spec.text}</dd>
-            <dd>
-              <ul className="text-sm font-medium leading-7">
-                {spec.detail.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div className="max-w-2xl">
+        <h2 id="features-title" className="title">
+          Everything in VegaBots
+        </h2>
+        <p className="mt-5 text-lg text-graphite-muted">
+          VegaBots is in early alpha, so each feature says where it stands. “Built” means it is in the app. Some still
+          need testing on more devices and accounts.
+        </p>
+      </div>
 
-      <h3 className="display mt-24 text-3xl sm:text-4xl">Connect your apps without handing over passwords</h3>
-      <ul className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-        {routes.map((route) => (
-          <li key={route.name} className="border-t-2 border-ink pt-4">
-            <h4 className="text-lg font-bold">{route.name}</h4>
-            <p className="mt-2 text-mute">{route.text}</p>
-          </li>
+      <div role="group" aria-label="Filter by progress" className="mt-8 flex flex-wrap gap-2">
+        {filters.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={filter === option.id}
+            onClick={() => setFilter(option.id)}
+            className="chip"
+          >
+            {option.label} <span className="font-normal tabular-nums">{total(option.id)}</span>
+          </button>
         ))}
-      </ul>
+      </div>
+
+      <div className="mt-10 border-t border-graphite">
+        {groups.map((group) => (
+          <details
+            key={group.title}
+            // A filtered list opens every group, so no match stays hidden.
+            open={filter !== 'all' || open.has(group.title)}
+            onToggle={(event) => filter === 'all' && toggle(group.title, event.currentTarget.open)}
+            className="group border-b border-line"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 [&::-webkit-details-marker]:hidden">
+              <h3 className="font-display text-2xl uppercase sm:text-3xl">{group.title}</h3>
+              <span aria-hidden="true" className="text-2xl transition-transform group-open:rotate-45">
+                +
+              </span>
+            </summary>
+            <ul className="grid gap-x-12 pb-6 md:grid-cols-2">
+              {group.items.map((item) => (
+                <li key={item.name} className="flex items-start justify-between gap-4 border-t border-line py-4">
+                  <div>
+                    <h4 className="font-bold">{item.name}</h4>
+                    {item.text && <p className="mt-1 text-sm text-graphite-muted">{item.text}</p>}
+                  </div>
+                  <StateTag state={item.state} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

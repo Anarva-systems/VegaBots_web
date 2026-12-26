@@ -18,7 +18,7 @@ export const STATE_LABEL: Record<State, string> = {
   planned: 'Planned',
 };
 
-// States follow the app's source audit of 22 December 2026. Update them as features land.
+// States follow the app's source audit as updated on 26 December 2026. Update them as features land.
 export const FEATURES: Group[] = [
   {
     title: 'Chat and workspace',
@@ -59,6 +59,7 @@ export const FEATURES: Group[] = [
     items: [
       { name: 'Scheduled routines', text: 'Daily, weekday or one-off jobs that report back.', state: 'progress' },
       { name: 'Plans with checklists', text: 'Watch each step, with a budget for the run.', state: 'progress' },
+      { name: 'Resume long jobs', text: 'Pick up a stopped run from where it got to.', state: 'progress' },
       { name: 'Morning brief', text: 'Calendar, important mail and decisions waiting for you.', state: 'progress' },
       { name: 'Decisions inbox', text: 'Every approval and question in one list, plus what was sent for you.', state: 'progress' },
       { name: 'Watchers and triggers', text: 'React to events under rules you switched on.', state: 'progress' },
@@ -107,12 +108,14 @@ export const FEATURES: Group[] = [
     items: [
       { name: 'Local-first storage', text: 'Chats, memory and files are stored on your devices.', state: 'built' },
       { name: 'Three languages', text: 'English, Telugu and Hindi.', state: 'built' },
+      { name: 'Guided setup and profile', text: 'Add your name, picture and model key, then connect Google or Slack.', state: 'progress' },
       { name: 'Admin portal and self-hosting', text: 'For teams that run their own cloud.', state: 'built' },
       { name: 'Sign-in and device pairing', text: 'With recovery codes.', state: 'progress' },
       { name: 'Encrypted sync', text: 'End to end, between your own devices.', state: 'progress' },
       { name: 'Backup and import', text: 'Including data from the older VegaBots.', state: 'progress' },
       { name: 'Plans and billing', text: 'A free tier with clear caps.', state: 'progress' },
       { name: 'Public releases and updates', text: 'Signed installers that update themselves.', state: 'planned' },
+      { name: 'Anonymous analytics', text: 'Off unless you switch it on.', state: 'planned' },
     ],
   },
 ];

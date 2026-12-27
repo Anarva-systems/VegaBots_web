@@ -18,10 +18,10 @@ npm run dev
 | Section | File | What it does |
 | --- | --- | --- |
 | Hero | `src/sections/HeroSection.tsx` | 3D mascot that follows the pointer, rising headline |
+| Features | `src/sections/Features.tsx` | Notch, writing style, voice, workspace and phone, each with a short scene |
+| How it works | `src/sections/Control.tsx` | An example weekly update that waits for approval |
 | Teams | `src/sections/Teams.tsx` | The app's twelve ready teams (`?team=sales`) |
-| Why VegaBots | `src/sections/Control.tsx` | An example task that stops to ask before sending |
-| Features | `src/sections/Features.tsx` | Every feature, marked Built, In progress or Planned |
-| Connect | `src/sections/Connect.tsx` | Models, apps and channels |
+| Connect | `src/sections/Connect.tsx` | Models and apps |
 | Download | `src/sections/Download.tsx` | Platforms, with the visitor's own first |
 | Footer | `src/sections/Footer.tsx` | Contact details and a second 3D mascot |
 
@@ -29,7 +29,7 @@ With reduced motion turned on, nothing animates and the mascot holds still.
 
 ## Keep it up to date
 
-- **Features and their state:** `src/data/features.ts`
+- **Key features and their scenes:** `src/sections/Features.tsx` and `src/components/demos/`
 - **Ready teams:** `src/data/teams.ts` (mirrors `app/library/teams` in the app)
 - **Download links:** `.env` (`VITE_*` values are public in the built bundle)
 - **Contact email and year:** `src/downloads.ts`

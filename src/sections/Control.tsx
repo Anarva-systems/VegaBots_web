@@ -2,28 +2,24 @@ import { useEffect, useState } from 'react';
 import { useReducedMotion } from '../lib/motion';
 import { useInView } from '../lib/useInView';
 
-type Answer = 'waiting' | 'sent' | 'stopped';
+type Answer = 'waiting' | 'sent' | 'kept';
 
-const work = [
-  'Checked your calendar for Tuesday’s demo.',
-  'Found the 12 people who joined.',
-  'Drafted a follow-up for each of them.',
-];
+const work = ['Read your notes.', 'Wrote the update the way you write.'];
 
 const gate = [
-  { name: 'A bot asks', text: 'Bots never touch your files or accounts directly.' },
-  { name: 'The core checks', text: 'Your rules, budgets and hard limits.' },
-  { name: 'You decide', text: 'Anything that matters waits for your answer.' },
-  { name: 'It is recorded', text: 'Every action goes into the audit log.' },
+  { name: 'You ask', text: 'From the Notch, the chat or by voice.' },
+  { name: 'It drafts', text: 'Preparing work is separate from sending it.' },
+  { name: 'You check', text: 'Fix the facts and edit the words.' },
+  { name: 'You decide', text: 'Nothing goes out without your approval.' },
 ];
 
-/** A worked example of an approval. Nothing here calls a real service. */
+/** A worked example of a draft and its approval. Nothing here calls a real service. */
 export function Control() {
   const reduced = useReducedMotion();
   const { ref, seen } = useInView<HTMLDivElement>(0.35);
   const [shown, setShown] = useState(0);
   const [answer, setAnswer] = useState<Answer>('waiting');
-  const last = work.length + 1; // the request, each step, then the question
+  const last = work.length + 1; // the request, each step, then the draft
 
   useEffect(() => {
     if (!seen || shown > last) return;
@@ -41,21 +37,19 @@ export function Control() {
         <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
           <div>
             <h2 id="why-title" className="title">
-              Nothing goes out without you
+              Friday’s update, your call
             </h2>
             <p className="mt-5 max-w-md text-lg text-white/70">
-              VegaBots is for handing off work while staying in charge of what happens next. Try the example: the bot
-              prepares everything, then waits.
-            </p>
-            <p className="mt-6 max-w-md text-white/70">
-              Money and trading are always refused, and an emergency stop freezes every bot.
+              Ask for the draft and carry on with your work. When you come back it is waiting for you to check, edit and
+              decide. Try the example.
             </p>
           </div>
 
-          <div ref={ref} className="min-h-[34rem] rounded-2xl bg-white p-5 text-graphite sm:min-h-[30rem] sm:p-8">
+          <div ref={ref} className="min-h-[40rem] rounded-2xl bg-white p-5 text-graphite sm:min-h-[34rem] sm:p-8">
             {shown > 0 && (
-              <p className="rise ml-auto w-fit max-w-[85%] rounded-2xl bg-stage px-4 py-3">
-                Send a follow-up to everyone from Tuesday’s demo.
+              <p className="rise ml-auto w-fit max-w-[90%] rounded-2xl bg-stage px-4 py-3">
+                Hey Vega, draft Friday’s update from these notes. Say the report is ready for review and I still need
+                last month’s numbers. Don’t send it.
               </p>
             )}
             <ol className="mt-6 space-y-3">
@@ -72,33 +66,30 @@ export function Control() {
             <div aria-live="polite">
               {shown > last && (
                 <div className="rise mt-6 rounded-xl border-2 border-graphite p-5">
+                  <h3 className="font-display text-2xl uppercase">Draft, not sent</h3>
+                  <p className="mt-3">Hi Priya,</p>
+                  <p className="mt-2">
+                    The report is ready for your review. I still need last month’s numbers to finish it.
+                  </p>
+                  <p className="mt-2">Thanks</p>
                   {answer === 'waiting' ? (
-                    <>
-                      <h3 className="font-display text-2xl uppercase">Send 12 emails?</h3>
-                      <p className="mt-2 text-graphite-muted">They go from your address. You can’t unsend them.</p>
-                      <div className="mt-5 flex flex-wrap gap-3">
-                        <button type="button" onClick={() => setAnswer('sent')} className="button-solid">
-                          Send 12 emails
-                        </button>
-                        <button type="button" onClick={() => setAnswer('stopped')} className="button-line">
-                          Don’t send
-                        </button>
-                      </div>
-                    </>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <button type="button" onClick={() => setAnswer('sent')} className="button-solid">
+                        Approve and send
+                      </button>
+                      <button type="button" onClick={() => setAnswer('kept')} className="button-line">
+                        Keep as draft
+                      </button>
+                    </div>
                   ) : (
-                    <>
-                      <h3 className="font-display text-2xl uppercase">
-                        {answer === 'sent' ? '12 emails sent' : 'Nothing was sent'}
-                      </h3>
-                      <p className="mt-2 text-graphite-muted">
-                        {answer === 'sent'
-                          ? 'Your approval is in the audit log with the time and the recipients.'
-                          : 'The drafts are saved. Your refusal is in the audit log.'}
+                    <div className="mt-5 border-t border-line pt-4">
+                      <p className="font-semibold">
+                        {answer === 'sent' ? 'Sent after your approval.' : 'Saved as a draft. Nothing was sent.'}
                       </p>
-                      <button type="button" onClick={() => setAnswer('waiting')} className="button-line mt-5">
+                      <button type="button" onClick={() => setAnswer('waiting')} className="button-line mt-4">
                         Reset example
                       </button>
-                    </>
+                    </div>
                   )}
                 </div>
               )}

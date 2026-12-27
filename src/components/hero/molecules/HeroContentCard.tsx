@@ -7,15 +7,15 @@ export function HeroContentCard() {
       style={{ zIndex: 60, maxWidth: '430px' }}
     >
       <h1 className="mb-3 text-2xl font-bold uppercase tracking-[0.01em] text-graphite sm:text-4xl sm:leading-[1.15]">
-        <Words text="Your Private Team of AI Agents" delay={250} />
+        <Words text="Drafts in your voice while you work" delay={250} />
       </h1>
 
       <p
         className="rise mb-6 text-xs leading-relaxed text-graphite-muted sm:text-sm"
         style={{ animationDelay: '650ms' }}
       >
-        Collaborate with specialized bots across desktop and mobile. Run device tools with your explicit permission,
-        chat offline with a local model, and bring your own model accounts.
+        A desktop assistant for everyone. Ask from the Notch or say “Hey Vega” for a message or an update, then
+        check it before anything is sent. Now a pre-launch prototype.
       </p>
 
       <div className="rise flex flex-wrap items-center gap-3" style={{ animationDelay: '800ms' }}>

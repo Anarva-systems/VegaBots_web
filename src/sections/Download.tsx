@@ -1,13 +1,5 @@
-import { builds, type Build } from '../downloads';
+import { builds } from '../downloads';
 import { detectOS } from '../lib/os';
-
-const status: Record<Build['os'], string> = {
-  windows: 'In alpha testing',
-  android: 'In alpha testing',
-  macos: 'Not tested yet',
-  linux: 'Not tested yet',
-  ios: 'Planned',
-};
 
 export function Download() {
   const os = detectOS();
@@ -22,7 +14,7 @@ export function Download() {
             Get VegaBots
           </h2>
           <p className="mt-5 max-w-md text-lg text-graphite-muted">
-            Windows and Android come first. Public releases aren’t out yet; the app is in early alpha.
+            VegaBots is a pre-launch prototype, so downloads aren’t open yet. Windows and Android come first.
           </p>
           <img
             src="/renders/team/ink.webp"
@@ -51,7 +43,7 @@ export function Download() {
                   Download for {build.label}
                 </a>
               ) : (
-                <span className="text-sm font-semibold text-graphite-muted">{status[build.os]}</span>
+                <span className="text-sm font-semibold text-graphite-muted">Coming soon</span>
               )}
             </li>
           ))}

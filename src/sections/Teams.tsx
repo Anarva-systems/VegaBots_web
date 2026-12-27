@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { StateTag } from '../components/StateTag';
 import { RENDERS, TEAMS, type ReadyTeam, type Tone } from '../data/teams';
 
 // Each team starts where the previous one of the same colour stopped, so neighbours differ.
@@ -36,12 +35,8 @@ export function Teams() {
           Start with a ready team
         </h2>
         <p className="mt-5 text-lg text-graphite-muted">
-          Each team has a Captain and specialists with their own jobs. Or create your own bots and choose their name,
+          Each team is designed around a Captain and specialists with their own jobs. Or create your own bots and choose their name,
           personality, look, model and tools.
-        </p>
-        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-graphite-muted">
-          <StateTag state="progress" /> You can browse and add teams in the alpha. Handing work between bots is still
-          being finished.
         </p>
       </div>
 

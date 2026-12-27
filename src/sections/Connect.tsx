@@ -1,5 +1,21 @@
-import { StateTag } from '../components/StateTag';
-import { CONNECT } from '../data/features';
+const groups = [
+  {
+    title: 'Models',
+    items: [
+      { name: 'Claude', text: 'Through Vega Cloud or with your own key.' },
+      { name: 'Other providers', text: 'OpenAI-compatible APIs, Amazon Bedrock and free models.' },
+      { name: 'Local models', text: 'Ollama and LM Studio on your computer.' },
+    ],
+  },
+  {
+    title: 'Apps',
+    items: [
+      { name: 'Gmail and Google Calendar', text: 'With more than one account.' },
+      { name: 'Slack', text: 'Message your bots where your team already talks.' },
+      { name: 'Your own MCP servers', text: 'Local or remote tools, under the same approvals.' },
+    ],
+  },
+];
 
 export function Connect() {
   return (
@@ -14,18 +30,15 @@ export function Connect() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-4 lg:grid-cols-3">
-          {CONNECT.map((group) => (
+        <div className="mt-12 grid gap-4 md:grid-cols-2">
+          {groups.map((group) => (
             <div key={group.title} className="rounded-2xl bg-stage p-6 sm:p-8">
               <h3 className="font-display text-2xl uppercase">{group.title}</h3>
               <ul className="mt-4">
                 {group.items.map((item) => (
                   <li key={item.name} className="border-t border-graphite/15 py-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <h4 className="font-bold">{item.name}</h4>
-                      <StateTag state={item.state} />
-                    </div>
-                    {item.text && <p className="mt-1 text-sm text-graphite-muted">{item.text}</p>}
+                    <h4 className="font-bold">{item.name}</h4>
+                    <p className="mt-1 text-sm text-graphite-muted">{item.text}</p>
                   </li>
                 ))}
               </ul>

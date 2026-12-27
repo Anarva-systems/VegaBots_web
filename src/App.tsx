@@ -11,7 +11,7 @@ export function App() {
   return (
     <>
       <a
-        href="#agents-lookbook"
+        href="#features"
         className="sr-only bg-graphite px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80]"
       >
         Skip to content
@@ -19,9 +19,9 @@ export function App() {
       <Nav />
       <main>
         <HeroSection />
-        <Teams />
-        <Control />
         <Features />
+        <Control />
+        <Teams />
         <Connect />
         <Download />
       </main>

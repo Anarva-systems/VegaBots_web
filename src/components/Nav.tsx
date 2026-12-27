@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 const links = [
-  { href: '#agents-lookbook', label: 'Agents' },
-  { href: '#why', label: 'Why VegaBots' },
   { href: '#features', label: 'Features' },
+  { href: '#why', label: 'How it works' },
+  { href: '#agents-lookbook', label: 'Agents' },
   { href: '#connect', label: 'Connect' },
 ];
 

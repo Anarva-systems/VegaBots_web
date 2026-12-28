@@ -18,8 +18,8 @@ npm run dev
 | Section | File | What it does |
 | --- | --- | --- |
 | Hero | `src/sections/HeroSection.tsx` | 3D mascot that follows the pointer, rising headline |
-| Features | `src/sections/Features.tsx` | Notch, writing style, voice, workspace and phone, each with a short scene |
-| How it works | `src/sections/Control.tsx` | An example weekly update that waits for approval |
+| How it works | `src/sections/Story.tsx` | A laptop that opens as you scroll and runs one task through the Notch |
+| Phone and more | `src/sections/Features.tsx` | The phone scene, chat, history and routines |
 | Teams | `src/sections/Teams.tsx` | The app's twelve ready teams (`?team=sales`) |
 | Connect | `src/sections/Connect.tsx` | Models and apps |
 | Download | `src/sections/Download.tsx` | Platforms, with the visitor's own first |
@@ -29,7 +29,7 @@ With reduced motion turned on, nothing animates and the mascot holds still.
 
 ## Keep it up to date
 
-- **Key features and their scenes:** `src/sections/Features.tsx` and `src/components/demos/`
+- **The laptop and its screen:** `src/components/laptop/`. The phone scene is in `src/components/demos/`.
 - **Ready teams:** `src/data/teams.ts` (mirrors `app/library/teams` in the app)
 - **Download links:** `.env` (`VITE_*` values are public in the built bundle)
 - **Contact email and year:** `src/downloads.ts`

@@ -3,6 +3,8 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      // A phone held sideways: little height, so things sit side by side.
+      screens: { short: { raw: '(orientation: landscape) and (max-height: 560px)' } },
       // Greys come from the hero and footer. Colour belongs to the bots themselves.
       colors: {
         paper: '#FFFFFF',

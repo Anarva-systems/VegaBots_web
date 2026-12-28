@@ -1,7 +1,7 @@
 import { Nav } from './components/Nav';
 import { HeroSection } from './sections/HeroSection';
 import { Teams } from './sections/Teams';
-import { Control } from './sections/Control';
+import { Story } from './sections/Story';
 import { Features } from './sections/Features';
 import { Connect } from './sections/Connect';
 import { Download } from './sections/Download';
@@ -19,8 +19,8 @@ export function App() {
       <Nav />
       <main>
         <HeroSection />
+        <Story />
         <Features />
-        <Control />
         <Teams />
         <Connect />
         <Download />

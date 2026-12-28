@@ -63,10 +63,10 @@ export function Footer() {
             <a href="#agents-lookbook" className="transition-colors hover:text-graphite">
               Agents
             </a>
-            <a href="#why" className="transition-colors hover:text-graphite">
+            <a href="#features" className="transition-colors hover:text-graphite">
               Why VegaBots
             </a>
-            <a href="#features" className="transition-colors hover:text-graphite">
+            <a href="#phone" className="transition-colors hover:text-graphite">
               Features
             </a>
             <a href="#connect" className="transition-colors hover:text-graphite">

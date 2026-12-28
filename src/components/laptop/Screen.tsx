@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { at, Cursor } from '../demos/parts';
+import { Desktop } from './Desktop';
 
 export const STEP_COUNT = 6;
 
@@ -90,13 +91,36 @@ export function Screen({ step, compact }: { step: number; compact: boolean }) {
         ))}
       </div>
 
+      <div aria-hidden className={`absolute inset-0 transition-opacity duration-500 ${step === 0 ? '' : 'opacity-0'}`}>
+        <Desktop compact={compact} />
+      </div>
+
+      {/* The curves where the idle Notch meets the edge of the screen. */}
+      {step === 0 &&
+        ['left-[283px]', 'left-[505px] -scale-x-100'].map((side) => (
+          <svg key={side} aria-hidden viewBox="0 0 12 12" className={`absolute top-0 h-3 w-3 fill-graphite ${side}`}>
+            <path d="M0 0h12v12C12 5 7 0 0 0z" />
+          </svg>
+        ))}
+
       <div
         className="absolute left-1/2 top-0 -translate-x-1/2 overflow-hidden rounded-b-[26px] bg-graphite text-white transition-all duration-500 ease-out"
         style={{ width: panelSize[step].width }}
       >
-        <div className="flex h-11 items-center gap-2.5 px-4">
-          <img src="/renders/team/ink.webp" alt="" className="h-8 w-8 rounded-full bg-white object-cover" />
+        <div className={`flex items-center gap-2.5 px-4 transition-all ${step === 0 ? 'h-9 text-[13.5px]' : 'h-11'}`}>
+          <img
+            src={step === 0 ? '/vega_logo.png' : '/renders/team/ink.webp'}
+            alt=""
+            className={step === 0 ? 'h-7 w-7 object-contain mix-blend-screen invert' : 'h-8 w-8 rounded-full bg-white object-cover'}
+          />
           <span className="font-semibold">{status}</span>
+          {step === 0 && (
+            <span className="ml-auto flex items-center gap-[3px]" aria-hidden>
+              {[6, 11, 8].map((height) => (
+                <span key={height} className="w-[3px] rounded-full bg-white/70" style={{ height }} />
+              ))}
+            </span>
+          )}
           {working && (
             <span className="ml-auto flex gap-1">
               {[0, 1, 2].map((i) => (

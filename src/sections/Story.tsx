@@ -30,6 +30,9 @@ const steps = [
   },
 ];
 
+// Wider than the other sections, so the laptop can be large.
+const wide = 'mx-auto w-full max-w-[1500px] px-5 sm:px-10 lg:px-16';
+
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 export function Story() {
@@ -72,7 +75,7 @@ export function Story() {
 
   return (
     <section id="features" aria-labelledby="story-title" className="pt-20 sm:pt-28">
-      <div className="wrap">
+      <div className={wide}>
         <h2 id="story-title" className="title max-w-3xl">
           Watch one task, start to finish
         </h2>
@@ -83,7 +86,7 @@ export function Story() {
 
       <div ref={track} style={{ height: `${STEP_COUNT * 75 + 100}vh` }}>
         <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-16">
-          <div className="wrap grid items-center gap-6 short:grid-cols-[2fr_3fr] lg:grid-cols-[4fr_8fr] lg:gap-12">
+          <div className={`${wide} grid items-center gap-6 short:grid-cols-[2fr_3fr] lg:grid-cols-[280px_1fr] lg:gap-8`}>
             <div className="order-last short:order-none lg:order-none">
               <ol className="grid">
                 {steps.map((item, i) => (
@@ -117,7 +120,7 @@ export function Story() {
                 ))}
               </div>
             </div>
-            <div className="mx-auto w-full max-w-[calc((100svh-19rem)*1.05)] sm:max-w-[calc((100svh-20rem)*1.55)] short:max-w-[calc((100svh-7rem)*1.25)] lg:max-w-[calc((100svh-11rem)*1.5)]">
+            <div className="mx-auto w-full max-w-[calc((100svh-19rem)*1.05)] sm:max-w-[calc((100svh-20rem)*1.55)] short:max-w-[calc((100svh-7rem)*1.25)] lg:max-w-[calc((100svh-9rem)*1.55)]">
               <Laptop lidRef={lid}>{(compact) => <Screen step={step} compact={compact} />}</Laptop>
             </div>
           </div>

@@ -1,4 +1,3 @@
-import { Cursor } from '../demos/parts';
 import { dockIcons } from './icons';
 
 const done = ['Collected the team’s receipts', 'Updated next month’s schedule', 'Answered Monday’s open questions'];
@@ -75,7 +74,7 @@ function MenuBar({ compact }: { compact: boolean }) {
   );
 }
 
-function Report({ compact }: { compact: boolean }) {
+function Report({ compact, working }: { compact: boolean; working: boolean }) {
   return (
     <div
       className={`absolute overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_rgba(20,14,10,0.1),0_2px_4px_rgba(20,14,10,0.16),0_12px_24px_rgba(20,14,10,0.2),0_36px_64px_-14px_rgba(20,14,10,0.5)] ${
@@ -112,25 +111,26 @@ function Report({ compact }: { compact: boolean }) {
         <p className="mt-3 font-semibold">Still needed</p>
         <p>
           Last month’s numbers
-          <span className="ml-px inline-block h-[15px] w-[1.5px] translate-y-[3px] bg-graphite" />
+          {!working && <span className="ml-px inline-block h-[15px] w-[1.5px] translate-y-[3px] bg-graphite" />}
         </p>
+        {working && <p className="d-type w-fit border-r-[1.5px] border-graphite pr-px">Ask Priya for them on Monday</p>}
       </div>
     </div>
   );
 }
 
 /** The desktop behind the Notch: wallpaper, menu bar, an open report and a dock. */
-export function Desktop({ compact }: { compact: boolean }) {
+export function Desktop({ compact, working }: { compact: boolean; working: boolean }) {
   return (
     <div className="absolute inset-0">
       <img src="/renders/wallpaper.webp" alt="" className="absolute inset-0 h-full w-full object-cover brightness-[1.2] contrast-[0.88] saturate-[1.12]" />
       <MenuBar compact={compact} />
-      <Report compact={compact} />
+      <Report compact={compact} working={working} />
       {!compact && (
-        <>
+        <div className={`transition-opacity duration-500 ${working ? 'opacity-0' : ''}`}>
           <Today />
           <Budget />
-        </>
+        </div>
       )}
       <ul className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-[18px] border border-white/35 bg-white/30 p-1.5 shadow-[0_10px_30px_-8px_rgba(20,14,10,0.45)] backdrop-blur-xl">
         {dockIcons.map(({ name, icon }) => (
@@ -139,7 +139,6 @@ export function Desktop({ compact }: { compact: boolean }) {
           </li>
         ))}
       </ul>
-      <Cursor fill="#1E1E24" className="absolute left-[462px] top-[44px] !h-6 !w-5" />
     </div>
   );
 }

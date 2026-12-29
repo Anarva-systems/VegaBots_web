@@ -20,6 +20,9 @@ const readTeam = () => {
 export function Teams() {
   const [team, setTeam] = useState(readTeam);
   const [captain, ...members] = team.bots;
+  // The Captain stands in the middle of the line-up.
+  const middle = Math.floor(members.length / 2);
+  const lineup = [...members.slice(0, middle), captain, ...members.slice(middle)];
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -34,72 +37,69 @@ export function Teams() {
         <h2 id="teams-title" className="title">
           Start with a ready team
         </h2>
-        <p className="mt-5 text-lg text-graphite-muted">
-          Each team is designed around a Captain and specialists with their own jobs. Or create your own bots and choose their name,
-          personality, look, model and tools.
+        <p className="mt-6 text-lg text-graphite-muted">
+          Each team is designed around a Captain and specialists with their own jobs. Or create your own bots and choose
+          their name, personality, look, model and tools.
         </p>
       </div>
 
-      <div role="group" aria-label="Choose a team" className="mt-10 flex flex-wrap gap-2">
-        {TEAMS.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            aria-pressed={option.id === team.id}
-            onClick={() => setTeam(option)}
-            className="chip"
-          >
-            {option.name}
-          </button>
-        ))}
-      </div>
+      <div className="mt-10 grid gap-6 lg:grid-cols-[230px_1fr] lg:gap-10">
+        {/* A swipeable row on small screens, a list beside the stage on large ones. */}
+        <div
+          role="group"
+          aria-label="Choose a team"
+          className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-1 sm:-mx-10 sm:scroll-px-10 sm:px-10 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:p-0"
+        >
+          {TEAMS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={option.id === team.id}
+              onClick={() => setTeam(option)}
+              className="chip shrink-0 snap-start whitespace-nowrap lg:rounded-xl lg:border-transparent lg:text-left"
+            >
+              {option.name}
+            </button>
+          ))}
+        </div>
 
-      {/* The key restarts the entrance animation when the team changes. */}
-      <div key={team.id} className="mt-6 grid gap-4 lg:grid-cols-[5fr_7fr]">
-        <article className="rise flex flex-col overflow-hidden rounded-2xl bg-stage">
-          <img
-            src={render(team, 0)}
-            alt=""
-            width={640}
-            height={640}
-            loading="lazy"
-            className="mx-auto w-full max-w-md"
-          />
-          <div className="mt-auto p-6 sm:p-8">
-            <h3 className="font-display text-3xl uppercase leading-tight" translate="no">
-              {captain.name}
-            </h3>
-            <p className="mt-1 font-semibold">
-              Captain · {captain.role}
-            </p>
-            <p className="mt-2 text-graphite-muted">{captain.does}</p>
+        {/* The key restarts the entrance animation when the team changes. */}
+        <div key={team.id} className="min-w-0">
+          <div className="overflow-hidden rounded-3xl bg-stage px-3 pt-6 sm:px-8 sm:pt-10">
+            <p className="rise mx-auto max-w-xl text-center text-lg font-semibold sm:text-2xl">{team.tagline}</p>
+            <ul className="mt-2 flex items-end justify-center pb-3 sm:pb-6" aria-hidden="true">
+              {lineup.map((bot, i) => {
+                const lead = bot === captain;
+                return (
+                  <li
+                    key={bot.name}
+                    className={`rise -mx-[2%] ${lead ? 'relative z-10 w-[36%] max-w-[300px]' : 'w-[22%] max-w-[190px]'}`}
+                    style={{ animationDelay: `${i * 70}ms` }}
+                  >
+                    <img
+                      src={render(team, team.bots.indexOf(bot))}
+                      alt=""
+                      width={640}
+                      height={640}
+                      className="h-auto w-full"
+                    />
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </article>
 
-        <div className="flex flex-col">
-          <p className="rise border-b border-graphite pb-5 text-xl font-semibold sm:text-2xl">{team.tagline}</p>
-          <ul>
-            {members.map((bot, i) => (
+          <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
+            {team.bots.map((bot) => (
               <li
                 key={bot.name}
-                className="rise flex items-center gap-4 border-b border-line py-4"
-                style={{ animationDelay: `${(i + 1) * 80}ms` }}
+                className={`border-t py-4 ${bot === captain ? 'border-graphite sm:col-span-2' : 'border-line'}`}
               >
-                <img
-                  src={render(team, i + 1)}
-                  alt=""
-                  width={640}
-                  height={640}
-                  loading="lazy"
-                  className="h-20 w-20 shrink-0 rounded-xl bg-stage sm:h-24 sm:w-24"
-                />
-                <div>
-                  <h4 className="font-bold" translate="no">
-                    {bot.name}
-                  </h4>
-                  <p className="text-sm font-semibold">{bot.role}</p>
-                  <p className="text-sm text-graphite-muted">{bot.does}</p>
-                </div>
+                <h3 className="font-bold" translate="no">
+                  {bot.name}
+                </h3>
+                <p className="text-sm font-semibold">{bot === captain ? `Captain · ${bot.role}` : bot.role}</p>
+                <p className="mt-1 text-sm text-graphite-muted">{bot.does}</p>
               </li>
             ))}
           </ul>

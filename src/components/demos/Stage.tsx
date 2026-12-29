@@ -7,8 +7,8 @@ export function Stage({ label, children }: { label: string; children: ReactNode 
   const [run, setRun] = useState(0);
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-2xl bg-stage">
-      <div key={run} role="img" aria-label={label} className={`demo h-[340px] sm:h-[380px] ${seen ? 'play' : ''}`}>
+    <div ref={ref} className="overflow-hidden rounded-3xl bg-stage">
+      <div key={run} role="img" aria-label={label} className={`demo h-[460px] sm:h-[500px] ${seen ? 'play' : ''}`}>
         {children}
       </div>
       <div className="flex justify-end p-3 motion-reduce:hidden">
